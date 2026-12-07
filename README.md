@@ -92,20 +92,20 @@ Paste each command below and press Enter. Wait until a new line starting with `P
 **1 · Install the tools.** Git, GitHub's tool, Node.js and Python. Takes 5 to 10 minutes. Windows may ask *"Do you want to allow this app to make changes to your device?"* several times: click **Yes** each time.
 
 ```
-foreach ($id in "Git.Git","GitHub.cli","OpenJS.NodeJS.LTS","Python.Python.3.13") { winget install -e --id $id --accept-source-agreements --accept-package-agreements }
+foreach ($id in "Git.Git","GitHub.cli","OpenJS.NodeJS.LTS","Python.Python.3.13") { winget install -e --id $id --accept-source-agreements --accept-package-agreements }; $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
 ```
 
-**2 · Close PowerShell and open a new one.** It only finds the new tools in a fresh window.
+The last part of that line tells this PowerShell window about the new tools, so you don't need to open a new one.
 
-**3 · Check Python installed.** The website needs it to build.
+**2 · Check the tools installed.**
 
 ```
-py -3 --version
+py -3 --version; gh --version
 ```
 
-You should see `Python 3.13` and a number. If PowerShell says `py` isn't recognised, paste step 1 again, then close and reopen PowerShell. Don't skip this: without Python, the website's build gets stuck later with no clear message.
+You should see `Python 3.13` with a number, then a `gh version` line. If either says it isn't recognised, close PowerShell, open a new one, and paste this step again. Don't skip this check: without Python, the website's build gets stuck later with no clear message.
 
-**4 · Sign in to GitHub.**
+**3 · Sign in to GitHub.**
 
 ```
 gh auth login -h github.com -p https -w; gh auth setup-git
@@ -113,13 +113,13 @@ gh auth login -h github.com -p https -w; gh auth setup-git
 
 First it asks *"Authenticate Git with your GitHub credentials?"*: press Enter. Then it shows an 8-character code. Press Enter, type that code into the browser page that opens, and click **Authorize**. You're done when you see `✓ Logged in as` and your username.
 
-**5 · Tell git who you are.** It asks two questions. Type your real **first and last name with a space** (e.g. `Andy Kim`), not your GitHub username, then your work email. Your first name labels every change you make.
+**4 · Tell git who you are.** It asks two questions. Type your real **first and last name with a space** (e.g. `Andy Kim`), not your GitHub username, then your work email. Your first name labels every change you make.
 
 ```
 $n = Read-Host "Your first and last name"; $e = Read-Host "Your work email"; git config --global user.name "$n"; git config --global user.email "$e"; "Saved as: $(git config --global user.name)"
 ```
 
-**6 · Download the website.** About a minute. You're done when you see `Done: the website is downloaded`.
+**5 · Download the website.** About a minute. You're done when you see `Done: the website is downloaded`.
 
 ```
 New-Item -ItemType Directory -Force "$HOME\GitHub" | Out-Null; cd "$HOME\GitHub"; if (-not (Test-Path ywam-chateau-site)) { gh repo clone ywamchateau/ywam-chateau-site }; if (Test-Path ywam-chateau-site) { cd ywam-chateau-site; npm.cmd install --no-audit --no-fund; if ($LASTEXITCODE -eq 0) { "Done: the website is downloaded" } }
@@ -183,8 +183,8 @@ Then look at the test site on your **phone and your computer**. When it's right,
 | Your change isn't on the test site | Wait a minute, then refresh the page. |
 | GitHub sign-in has expired | Open Terminal (Mac) or PowerShell (PC) and paste the *Sign in to GitHub* step again. |
 | **PC:** `winget` isn't recognised | Install **App Installer** from the Microsoft Store, then paste the install step again. |
-| **PC:** `gh`, `git` or `npm` isn't recognised | Close PowerShell and open a new one. The tools need a fresh window after installing. |
-| **PC:** Claude says Python wasn't found, or the build seems frozen | Open PowerShell and run the *Check Python installed* step. If it isn't installed, paste the install step again. |
+| **PC:** `gh`, `git`, `py` or `npm` isn't recognised | Close PowerShell and open a new one. If it still isn't found, paste this line, then try again: `$env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')` |
+| **PC:** Claude says Python wasn't found, or the build seems frozen | Open PowerShell and run the *Check the tools installed* step. If Python isn't there, paste the install step again. |
 
 Anything else: take a screenshot and send it to Vince.
 
