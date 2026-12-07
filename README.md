@@ -2,7 +2,7 @@
 
 One-time setup for editing **ywamchateau.com** with Claude, on a **Mac or a Windows PC**. About 15 minutes, mostly waiting for downloads. You don't need to be a developer: every step is a click or a single paste.
 
-*Last reviewed: 2026-10-30*
+*Last reviewed: 2026-12-06*
 
 ---
 
@@ -22,7 +22,9 @@ Your changes always go to the **test site** first. When they look right, Vince o
 1. If you don't have a GitHub account, create one at https://github.com/signup using your work email.
 2. Send Vince (vl@ywamchateau.com) your **GitHub username**.
 3. Vince sends you two invitations. **Accept both** before going on:
-   - **GitHub:** to join the `ywamchateau` organization. It goes to the email on your GitHub account, which may be a personal one. You can also accept it here: https://github.com/orgs/ywamchateau/invitation
+   - **GitHub:** to join either the whole `ywamchateau` organization or just the website project, depending on your role. It goes to the email on your GitHub account, which may be a personal one. If you can't find it, accept it here instead:
+     - website project: https://github.com/ywamchateau/ywam-chateau-site/invitations
+     - whole organization: https://github.com/orgs/ywamchateau/invitation
    - **Claude:** to join the YWAM Château team, sent to your work email.
 
 ---
@@ -95,7 +97,15 @@ foreach ($id in "Git.Git","GitHub.cli","OpenJS.NodeJS.LTS","Python.Python.3.13")
 
 **2 · Close PowerShell and open a new one.** It only finds the new tools in a fresh window.
 
-**3 · Sign in to GitHub.**
+**3 · Check Python installed.** The website needs it to build.
+
+```
+py -3 --version
+```
+
+You should see `Python 3.13` and a number. If PowerShell says `py` isn't recognised, paste step 1 again, then close and reopen PowerShell. Don't skip this: without Python, the website's build gets stuck later with no clear message.
+
+**4 · Sign in to GitHub.**
 
 ```
 gh auth login -h github.com -p https -w; gh auth setup-git
@@ -103,13 +113,13 @@ gh auth login -h github.com -p https -w; gh auth setup-git
 
 First it asks *"Authenticate Git with your GitHub credentials?"*: press Enter. Then it shows an 8-character code. Press Enter, type that code into the browser page that opens, and click **Authorize**. You're done when you see `✓ Logged in as` and your username.
 
-**4 · Tell git who you are.** It asks two questions. Type your real **first and last name with a space** (e.g. `Andy Kim`), not your GitHub username, then your work email. Your first name labels every change you make.
+**5 · Tell git who you are.** It asks two questions. Type your real **first and last name with a space** (e.g. `Andy Kim`), not your GitHub username, then your work email. Your first name labels every change you make.
 
 ```
 $n = Read-Host "Your first and last name"; $e = Read-Host "Your work email"; git config --global user.name "$n"; git config --global user.email "$e"; "Saved as: $(git config --global user.name)"
 ```
 
-**5 · Download the website.** About a minute. You're done when you see `Done: the website is downloaded`.
+**6 · Download the website.** About a minute. You're done when you see `Done: the website is downloaded`.
 
 ```
 New-Item -ItemType Directory -Force "$HOME\GitHub" | Out-Null; cd "$HOME\GitHub"; if (-not (Test-Path ywam-chateau-site)) { gh repo clone ywamchateau/ywam-chateau-site }; if (Test-Path ywam-chateau-site) { cd ywam-chateau-site; npm.cmd install --no-audit --no-fund; if ($LASTEXITCODE -eq 0) { "Done: the website is downloaded" } }
@@ -165,7 +175,7 @@ Then look at the test site on your **phone and your computer**. When it's right,
 
 | What you see | What to do |
 |---|---|
-| The download step says `Could not resolve to a Repository` | Accept the GitHub invitation at https://github.com/orgs/ywamchateau/invitation, then paste the download step again. |
+| The download step says `Could not resolve to a Repository` | You haven't accepted the GitHub invitation yet. Accept it (links in Step 1), then paste the download step again. |
 | No **Code** tab in the Claude app | Check you're signed in with your work email, not a personal account. If you are, ask Vince. |
 | `/yc-orient` isn't recognised | Check the Code tab is open on the `ywam-chateau-site` folder, then restart the Claude app. |
 | Claude says your git name looks like a username | Open Terminal (Mac) or PowerShell (PC), paste the *Tell git who you are* step again, and type your real first and last name. |
@@ -174,6 +184,7 @@ Then look at the test site on your **phone and your computer**. When it's right,
 | GitHub sign-in has expired | Open Terminal (Mac) or PowerShell (PC) and paste the *Sign in to GitHub* step again. |
 | **PC:** `winget` isn't recognised | Install **App Installer** from the Microsoft Store, then paste the install step again. |
 | **PC:** `gh`, `git` or `npm` isn't recognised | Close PowerShell and open a new one. The tools need a fresh window after installing. |
+| **PC:** Claude says Python wasn't found, or the build seems frozen | Open PowerShell and run the *Check Python installed* step. If it isn't installed, paste the install step again. |
 
 Anything else: take a screenshot and send it to Vince.
 
